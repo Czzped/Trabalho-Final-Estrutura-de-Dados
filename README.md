@@ -1,106 +1,159 @@
-# Fechando o Campeonato
+# Trabalho de Programação da disciplina Estrutura de Dados — Fechando o Campeonato
 
-Trabalho de Programação da disciplina de Estrutura de Dados (BSI - IFES Campus Serra), ministrada pelo Prof. Thiago M. Paixão.
+Este trabalho tem como objetivo fechar o Campeonato Computacional de Futebol iniciado nos EPs 09 e 10, utilizando a linguagem C e listas encadeadas para manipulação dinâmica dos dados. Os times e os resultados das partidas são lidos a partir de arquivos CSV, apurados em memória e exportados ao final em uma tabela de classificação.
 
-## Integrante
+O programa não possui menu nem interação com o usuário: ao executar, ele carrega os dados, calcula as estatísticas, ordena os times, exibe a tabela e o resumo no terminal e grava o arquivo `classificacao.csv`.
 
-- Nome: Pedro Henrique Costa
-- Matrícula: 20252bsi0321
-
----
-
-## Descrição
-
-Programa em C que fecha o Campeonato Computacional de Futebol iniciado nos EPs 09 e 10. O programa roda direto do início ao fim, sem menu interativo, passando por quatro etapas:
-
-1. **Carga:** lê `times.csv` e `partidas.csv` (ignorando os cabeçalhos) e armazena os dados em memória.
-2. **Apuração:** percorre as partidas e atualiza vitórias (V), empates (E), derrotas (D), gols marcados (GM) e gols sofridos (GS) de cada time.
-3. **Classificação:** ordena os times pelos critérios de desempate (pontos ganhos, vitórias, saldo de gols, gols marcados e menor ID).
-4. **Relatório:** imprime a tabela de classificação e o resumo do campeonato no terminal, além de gerar o arquivo `classificacao.csv`.
+**Integrante:** Pedro Henrique Costa (Matrícula: 20252bsi0321)
 
 ---
 
-## Estrutura do Repositório
+## Estrutura do Projeto
 
-```text
-.
-├── Makefile                  # Compilação, execução e limpeza
-├── README.md                 # Documentação do projeto
-├── main.c                    # Programa principal
-├── team.h / team.c           # TAD Team
-├── teamlist.h / teamlist.c   # TAD TeamList (lista duplamente encadeada)
-├── match.h / match.c         # TAD Match
-├── matchlist.h / matchlist.c # TAD MatchList (lista encadeada)
-├── times.csv                 # Lista dos 10 times do campeonato
-├── partidas.csv              # Partidas do cenário ativo
-├── partidas_vazio.csv        # Cenário: campeonato não iniciado (0 partidas)
-├── partidas_parcial.csv      # Cenário: campeonato em andamento (20 partidas)
-└── partidas_completo.csv     # Cenário: campeonato encerrado (45 partidas)
+O projeto está organizado nos seguintes arquivos:
+
+- **"main.c"** — Controla o fluxo principal do programa (carga, apuração, classificação, impressão do relatório e gravação do CSV);
+- **"team.h/c"** — Define o TAD `Team`, com registro de partidas, cálculo de saldo e pontos e comparação entre times;
+- **"teamlist.h/c"** — Implementa o TAD `TeamList`, uma lista duplamente encadeada para armazenar e ordenar os times;
+- **"match.h/c"** — Define o TAD `Match`, representando uma partida e o cálculo da diferença de gols;
+- **"matchlist.h/c"** — Implementa o TAD `MatchList`, uma lista simplesmente encadeada para guardar as partidas na ordem do arquivo;
+- **"times.csv" e "partidas.csv"** — Arquivos CSV de entrada com os 10 clubes e as partidas do cenário ativo (acompanham também `partidas_vazio.csv`, `partidas_parcial.csv` e `partidas_completo.csv` para testes);
+- **"Makefile"** — Define os comandos de compilação, execução e limpeza do projeto via terminal.
+
+---
+
+## TADs (Tipos Abstratos de Dados)
+
+Todos os TADs mantêm a definição da struct encapsulada no arquivo `.c`, sendo acessados apenas pelas funções declaradas no `.h`.
+
+### "Team"
+Representa um clube do campeonato e suas estatísticas básicas (saldo de gols e pontos ganhos são sempre calculados por funções, nunca armazenados).
+
+```c
+struct team {
+    int id;
+    char *name;
+    int wins;
+    int draws;
+    int losses;
+    int goals_scored;
+    int goals_conceded;
+};
 ```
 
----
+### "TeamList"
+Representa a coleção de times e os nós da lista duplamente encadeada.
 
-## Como Compilar e Executar
+```c
+struct node {
+    Team *team;
+    Node *prev;
+    Node *next;
+};
 
-### Pré-requisitos
-- Compilador C (GCC, Clang ou equivalente)
-- Make (opcional, recomendado no Linux)
+struct teamlist {
+    Node *first;
+    Node *last;
+    int size;
+};
+```
 
-### No Linux (com Make)
+### "Match"
+Representa uma partida disputada no campeonato.
 
+```c
+struct match {
+    int id;
+    int team1_id;
+    int team2_id;
+    int goals_team1;
+    int goals_team2;
+};
+```
+
+### "MatchList"
+Representa a coleção de partidas e os nós da lista simplesmente encadeada.
+
+```c
+struct match_node {
+    Match *match;
+    MatchNode *next;
+};
+
+struct matchlist {
+    MatchNode *first;
+    MatchNode *last;
+    int size;
+};
+```
+
+## Funcionalidades implementadas
+
+- Carga de dados a partir de `times.csv` e `partidas.csv`, ignorando a linha de cabeçalho
+- Apuração das estatísticas de cada clube (vitórias, empates, derrotas, gols marcados e gols sofridos)
+- Classificação dos times pelos critérios de desempate:
+  - Maior número de pontos ganhos (PG)
+  - Maior número de vitórias (V)
+  - Maior saldo de gols (S)
+  - Maior número de gols marcados (GM)
+  - Menor ID
+- Exibição da tabela de classificação alinhada no terminal
+- Resumo do campeonato:
+  - Total de partidas disputadas
+  - Campeão (quando todas as 45 partidas foram jogadas) ou Líder (campeonato em andamento)
+  - Melhor ataque e melhor defesa
+  - Maior goleada
+  - Aviso adequado quando nenhuma partida foi disputada
+- Gravação da tabela ordenada em `classificacao.csv`
+
+## Decisões de Implementação
+
+- Utilização de lista duplamente encadeada em `TeamList` e lista simplesmente encadeada em `MatchList`, ambas com ponteiro para o último nó para inserção ao final em O(1);
+
+- Saldo de gols (`GM - GS`) e pontos ganhos (`3V + E`) são calculados sob demanda pelas funções `team_goal_diff()` e `team_points()`, evitando dados redundantes na struct;
+
+- A ordenação da classificação é feita via inserção ordenada (`tl_insert_sorted()`) em uma nova lista, sem necessidade de um algoritmo de ordenação à parte;
+
+- Como a lista de classificação compartilha os mesmos ponteiros de `Team` da lista principal, foi criada a função `tl_free_shallow()` para liberar apenas os nós da lista ordenada e evitar double-free ao encerrar o programa;
+
+- Nos desempates do resumo, melhor ataque e melhor defesa percorrem a lista já ordenada (mantendo o mais bem classificado em caso de empate) e a maior goleada percorre `MatchList` na ordem do arquivo (mantendo a primeira partida em caso de empate);
+
+- Na impressão da tabela, foi feita compensação de bytes UTF-8 para caracteres acentuados (como o "õ" de ESCorpiões), evitando desalinhamento das colunas, além da remoção de `\r` e `\n` na leitura dos CSVs.
+
+# Como executar o programa
+
+O programa foi escrito em C padrão, pensado para rodar em Linux Ubuntu (ambiente de avaliação), mas também funciona normalmente no Windows com qualquer compilador C.
+
+### Usando o Makefile (Linux — recomendado)
 ```bash
+# Clone o repositório
+git clone https://github.com/Czzped/Trabalho-Final-Estrutura-de-Dados.git
+cd Trabalho-Final-Estrutura-de-Dados
+
+# Compile o programa
 make
+
+# Execute o programa
 ./campeonato
 ```
 
-Também é possível compilar e rodar com `make run`, ou limpar os arquivos gerados com `make clean`.
+Para compilar e executar de uma vez, use `make run`. Para remover os arquivos gerados (`.o`, `campeonato` e `classificacao.csv`), use `make clean`.
 
-### No Windows ou sem Make
-
-Como o código usa apenas bibliotecas padrão de C, dá para compilar direto com o GCC (por exemplo, MinGW no Windows):
-
+### Sem Makefile (Windows ou compilação manual com GCC)
 ```bash
 gcc -Wall -Wextra main.c team.c teamlist.c match.c matchlist.c -o campeonato
 ```
 
-Para executar:
-- Windows (CMD/PowerShell): `.\campeonato.exe` (rode `chcp 65001` antes se quiser ver os acentos corretamente)
-- Linux / macOS / Git Bash: `./campeonato`
+- No Windows (CMD/PowerShell): `.\campeonato.exe` (use `chcp 65001` antes para exibir os acentos corretamente)
+- No Linux / macOS / Git Bash: `./campeonato`
 
-### Testando os cenários
-
-Para testar outro cenário, copie o arquivo desejado para `partidas.csv` antes de executar:
+### Testando os diferentes cenários
+Copie o cenário desejado para `partidas.csv` antes de rodar o programa:
 
 ```bash
-# Campeonato não iniciado (0 partidas)
-cp partidas_vazio.csv partidas.csv
-
-# Campeonato em andamento (20 de 45 partidas)
-cp partidas_parcial.csv partidas.csv
-
-# Campeonato encerrado (45 de 45 partidas)
-cp partidas_completo.csv partidas.csv
+cp partidas_vazio.csv partidas.csv      # 0 partidas
+cp partidas_parcial.csv partidas.csv    # 20 de 45 partidas
+cp partidas_completo.csv partidas.csv   # 45 de 45 partidas
 ```
 
-No Windows (CMD/PowerShell), use `copy` no lugar de `cp`.
-
----
-
-## Principais TADs
-
-Em todos os TADs, a struct fica definida no arquivo `.c` e só é acessada pelas funções declaradas no `.h`:
-
-- **Team (`team.h` / `team.c`):** representa um time e suas estatísticas. Tem funções para registrar o resultado de uma partida, calcular saldo de gols e pontos ganhos, e comparar dois times pelos critérios de desempate.
-- **TeamList (`teamlist.h` / `teamlist.c`):** coleção de times implementada com lista duplamente encadeada. Suporta inserção no final, inserção ordenada, busca por ID, acesso por índice e liberação de memória.
-- **Match (`match.h` / `match.c`):** representa uma partida com os campos de `partidas.csv` e calcula a diferença de gols.
-- **MatchList (`matchlist.h` / `matchlist.c`):** coleção de partidas implementada com lista simplesmente encadeada, mantendo a ordem de leitura do arquivo.
-
----
-
-## Principais Decisões de Implementação
-
-- **Saldo e pontos calculados sob demanda:** não são armazenados na struct do time, sendo calculados pelas funções do TAD Team.
-- **Classificação por inserção ordenada:** em vez de um algoritmo de ordenação à parte, os times apurados são inseridos um a um em uma nova TeamList usando inserção ordenada, seguindo a ordem PG, V, S, GM e menor ID.
-- **Liberação de memória sem double-free:** como a lista de classificação compartilha os mesmos ponteiros de time da lista original, ela libera apenas os próprios nós (`tl_free_shallow`), enquanto a lista original libera os nós e os times (`tl_free`).
-- **Desempates no resumo:** melhor ataque e melhor defesa percorrem a lista já ordenada (em empate, fica quem está mais bem classificado); a maior goleada percorre as partidas na ordem do arquivo (em empate, fica a primeira). O texto mostra "Campeão" apenas quando todas as 45 partidas foram jogadas, "Líder" quando está parcial e um aviso quando não houve partidas.
-- **Alinhamento UTF-8 e leitura de CSV:** compensação dos bytes extras de acentos (como o "õ" de ESCorpiões) para manter as colunas alinhadas, além da remoção de `\r` e `\n` na leitura dos CSVs.
+No Windows (CMD/PowerShell), substitua `cp` por `copy`.
