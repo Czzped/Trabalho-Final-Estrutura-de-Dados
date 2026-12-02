@@ -122,33 +122,33 @@ struct matchlist {
 
 # Como executar o programa
 
-O programa foi escrito em C padrão, pensado para rodar em Linux Ubuntu (ambiente de avaliação), mas também funciona normalmente no Windows com qualquer compilador C.
+O programa foi escrito em C padrão, pensado para rodar em Linux Ubuntu, mas também funciona normalmente no Windows com qualquer compilador C.
 
-### Usando o Makefile (Linux — recomendado)
+Para compilar e rodar o projeto, é necessário ter um compilador C instalado (`gcc`). No Linux ou WSL, também é recomendado ter o `make`.
+
+### No Linux ou WSL (com Makefile)
 ```bash
-# Clone o repositório
 git clone https://github.com/Czzped/Trabalho-Final-Estrutura-de-Dados.git
 cd Trabalho-Final-Estrutura-de-Dados
-
-# Compile o programa
 make
-
-# Execute o programa
 ./campeonato
 ```
 
-Para compilar e executar de uma vez, use `make run`. Para remover os arquivos gerados (`.o`, `campeonato` e `classificacao.csv`), use `make clean`.
+Use `make clean` para apagar os arquivos gerados pela compilação.
 
-### Sem Makefile (Windows ou compilação manual com GCC)
-```bash
+### No Windows (com GCC instalado, ex: MinGW)
+```powershell
+git clone https://github.com/Czzped/Trabalho-Final-Estrutura-de-Dados.git
+cd Trabalho-Final-Estrutura-de-Dados
+chcp 65001
 gcc -Wall -Wextra main.c team.c teamlist.c match.c matchlist.c -o campeonato
+.\campeonato.exe
 ```
 
-- No Windows (CMD/PowerShell): `.\campeonato.exe` (use `chcp 65001` antes para exibir os acentos corretamente)
-- No Linux / macOS / Git Bash: `./campeonato`
+*(Se estiver usando WSL pelo PowerShell do Windows, rode apenas `wsl make` e `wsl ./campeonato` dentro da pasta do projeto.)*
 
-### Testando os diferentes cenários
-Copie o cenário desejado para `partidas.csv` antes de rodar o programa:
+### Trocar o cenário de teste
+O repositório já vem com o cenário completo em `partidas.csv`. Para testar os outros cenários, copie o arquivo desejado antes de executar:
 
 ```bash
 cp partidas_vazio.csv partidas.csv      # 0 partidas
@@ -156,4 +156,4 @@ cp partidas_parcial.csv partidas.csv    # 20 de 45 partidas
 cp partidas_completo.csv partidas.csv   # 45 de 45 partidas
 ```
 
-No Windows (CMD/PowerShell), substitua `cp` por `copy`.
+No Windows (CMD/PowerShell), troque `cp` por `copy`.
